@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>The Human Body in the Quran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #06110f;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #eefaf6; }
+  #app { position: fixed; inset: 0; }
+  #app canvas { display: block; touch-action: none; }
+  .panel { position: fixed; z-index: 10; }
+  #title { top: 14px; left: 16px; pointer-events: none; max-width: 52vw; }
+  #title h1 { font-size: 21px; font-weight: 700; letter-spacing: .4px; color: #e6c25a;
+    text-shadow: 0 2px 10px rgba(0,0,0,.85); }
+  #title p { font-size: 12px; opacity: .8; margin-top: 3px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  #title .badge { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600;
+    background: rgba(79, 216, 192, .14); border: 1px solid rgba(79,216,192,.5); color: #9be8d8;
+    padding: 3px 9px; border-radius: 12px; }
+  #controls { top: 14px; right: 14px; display: flex; gap: 8px; flex-wrap: wrap;
+    justify-content: flex-end; max-width: 46vw; }
+  .btn { pointer-events: auto; cursor: pointer; border: 1px solid rgba(79,216,192,.45);
+    background: rgba(8, 32, 28, .65); color: #eefaf6; backdrop-filter: blur(6px);
+    padding: 8px 13px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .btn:active { background: rgba(40, 120, 105, .8); }
+  .btn.active { background: rgba(230, 194, 90, .85); color: #1a1200; border-color: #e8c55a; }
+  #viewBtns { top: 64px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; flex-wrap: wrap;
+    justify-content: center; max-width: 92vw; }
+  #extraBtns { top: 112px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; flex-wrap: wrap;
+    justify-content: center; max-width: 92vw; }
+  #stageBar { left: 50%; transform: translateX(-50%); bottom: 92px; width: min(460px, 88vw);
+    display: none; align-items: center; gap: 10px;
+    background: rgba(8, 32, 28, .65); border: 1px solid rgba(79,216,192,.3);
+    border-radius: 14px; padding: 8px 12px; backdrop-filter: blur(6px); }
+  #stageBar.show { display: flex; }
+  #stageBar .navBtn { flex: 0 0 auto; }
+  #stageBar .stageName { flex: 1 1 auto; text-align: center; font-size: 13px; font-weight: 600; color: #e6c25a; }
+  #stageBar input[type=range] { flex: 1 1 40%; accent-color: #4fd8c0; }
+  #bottom { left: 50%; transform: translateX(-50%); bottom: 16px; width: min(420px, 86vw);
+    background: rgba(8, 32, 28, .6); border: 1px solid rgba(79,216,192,.3);
+    border-radius: 14px; padding: 10px 16px; backdrop-filter: blur(6px); text-align: center; }
+  #bottom label { font-size: 12px; opacity: .85; display: flex; justify-content: space-between; }
+  #speed { width: 100%; margin-top: 6px; accent-color: #4fd8c0; }
+  #hint { font-size: 11px; opacity: .65; margin-top: 6px; }
+  #info { left: 16px; bottom: 16px; width: min(360px, 88vw); max-height: 62vh; overflow-y: auto;
+    display: none; background: rgba(8, 32, 28, .88); border: 1px solid rgba(79,216,192,.45);
+    border-radius: 14px; padding: 16px 18px 18px; backdrop-filter: blur(8px); }
+  #info.show { display: block; }
+  #info h2 { font-size: 18px; margin-bottom: 2px; color: #e6c25a; padding-right: 22px; }
+  #info .sub { font-size: 12px; opacity: .75; margin-bottom: 10px; font-style: italic; }
+  #info .close { position: absolute; top: 8px; right: 12px; cursor: pointer; font-size: 16px; opacity: .7; }
+  .v { margin: 12px 0; padding-top: 10px; border-top: 1px solid rgba(79,216,192,.25); }
+  .v:first-of-type { border-top: none; padding-top: 0; }
+  .vsrc { font-size: 11px; font-weight: 700; letter-spacing: .4px; color: #9be8d8; margin-bottom: 5px; }
+  .var { font-family: 'Amiri', serif; font-size: 19px; line-height: 1.9; text-align: right; color: #fdf6dd; }
+  .ven { font-size: 13px; line-height: 1.55; opacity: .92; margin-top: 4px; }
+  .vnote { font-size: 13px; line-height: 1.55; opacity: .92; }
+  .vnote b { color: #e6c25a; }
+  .vnote .tag { display: inline-block; font-size: 11px; font-weight: 700; color: #1a1200;
+    background: rgba(230,194,90,.85); border-radius: 10px; padding: 2px 8px; margin-bottom: 4px; }
+  #about { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, 90vw);
+    max-height: 80vh; overflow-y: auto; display: none;
+    background: rgba(6, 24, 21, .96); border: 1px solid rgba(79,216,192,.55);
+    border-radius: 16px; padding: 22px 24px; backdrop-filter: blur(10px); z-index: 30; }
+  #about.show { display: block; }
+  #about h2 { font-size: 19px; color: #e6c25a; margin-bottom: 10px; }
+  #about p { font-size: 14px; line-height: 1.65; opacity: .93; margin-bottom: 10px; }
+  #about .close { position: absolute; top: 10px; right: 14px; cursor: pointer; font-size: 16px; opacity: .7; }
+  #loading { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; background: #06110f; transition: opacity .6s; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  .spin { width: 44px; height: 44px; border-radius: 50%; border: 3px solid rgba(79,216,192,.25);
+    border-top-color: #4fd8c0; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading p { font-size: 14px; opacity: .8; }
+  @media (max-width: 640px) {
+    #title h1 { font-size: 16px; }
+    #title p { display: none; }
+    #title { max-width: 44vw; }
+    #controls { max-width: 52vw; }
+    .btn { padding: 7px 10px; font-size: 12px; }
+    #viewBtns { top: 104px; }
+    #extraBtns { top: 150px; }
+    #stageBar { bottom: 108px; }
+    #info { max-height: 52vh; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading"><div class="spin"></div><p>Loading the human body…</p></div>
+<div class="panel" id="title">
+  <h1>🫀 The Human Body in the Quran</h1>
+  <p>How you were made — from a drop to a human being &nbsp;·&nbsp; Drag to orbit &nbsp;·&nbsp; Scroll / pinch to zoom &nbsp;·&nbsp; Tap any part to read what revelation says about it</p>
+  <span class="badge">⚠️ Stylized illustration — not an anatomical model</span>
+</div>
+<div class="panel" id="controls">
+  <button class="btn" id="pauseBtn">⏸ Pause</button>
+  <button class="btn" id="tourBtn">🚀 Tour</button>
+  <button class="btn" id="resetBtn">🔄 Reset view</button>
+  <button class="btn" id="labelBtn">🏷️ Labels</button>
+  <button class="btn" id="soundBtn">🔇 Sound</button>
+  <button class="btn" id="aboutBtn">ℹ️ About this model</button>
+  <button class="btn" id="fsBtn">⛶ Fullscreen</button>
+</div>
+<div class="panel" id="viewBtns">
+  <button class="btn active" id="bodyViewBtn">🧍 The Body</button>
+  <button class="btn" id="embryoViewBtn">🌱 Embryology Journey</button>
+</div>
+<div class="panel" id="extraBtns">
+  <button class="btn" id="skeletonBtn">🦴 Skeleton</button>
+  <button class="btn active" id="skinBtn">✨ Skin</button>
+</div>
+<div class="panel" id="stageBar">
+  <button class="btn navBtn" id="prevStageBtn">◀ Prev</button>
+  <input type="range" id="stageSlider" min="0" max="5" step="1" value="0">
+  <div class="stageName" id="stageName">1 · The Drop</div>
+  <button class="btn navBtn" id="nextStageBtn">Next ▶</button>
+</div>
+<div class="panel" id="bottom">
+  <label><span>Rotation speed</span><span id="speedVal">1×</span></label>
+  <input type="range" id="speed" min="0.25" max="4" step="0.25" value="1">
+  <div id="hint">Stylized organs, bones &amp; skin · Quran on every part · Tap to explore</div>
+</div>
+<div class="panel" id="info">
+  <span class="close" id="infoClose">✕</span>
+  <h2 id="infoName"></h2>
+  <div class="sub" id="infoSub"></div>
+  <div id="infoBody"></div>
+</div>
+<div class="panel" id="about">
+  <span class="close" id="aboutClose">✕</span>
+  <h2>About this model</h2>
+  <p>This is a stylized illustration, not an anatomically exact model. The Quran describes the stages of human creation in a few short verses — they match modern embryology in striking ways, but they are not a medical textbook, and matching each Arabic word to one modern stage is interpretation, not explicit statement. Organ verses marked 'general' speak about the body as a whole, not that specific organ.</p>
+  <p>Quran verses are quoted from the Sahih International translation, with the Uthmani Arabic text. Science notes use only well-established facts: the adult body has 206 bones; the heart beats about 100,000 times a day; human hearing spans roughly 20 to 20,000 vibrations per second; the kidneys filter around 180 litres of fluid a day; and the skin is the body's largest organ, about 2 square metres.</p>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- VERIFIED VERSE DATA (Uthmani Arabic + Sahih International, from content/verses.md) ----------
+const VERSES = {
+ "23:12": {
+  "ar": "وَلَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ مِن سُلَٰلَةٍۢ مِّن طِينٍۢ",
+  "en": "And certainly did We create man from an extract of clay."
+ },
+ "23:13": {
+  "ar": "ثُمَّ جَعَلْنَٰهُ نُطْفَةًۭ فِى قَرَارٍۢ مَّكِينٍۢ",
+  "en": "Then We placed him as a sperm-drop in a firm lodging."
+ },
+ "23:14": {
+  "ar": "ثُمَّ خَلَقْنَا ٱلنُّطْفَةَ عَلَقَةًۭ فَخَلَقْنَا ٱلْعَلَقَةَ مُضْغَةًۭ فَخَلَقْنَا ٱلْمُضْغَةَ عِظَٰمًۭا فَكَسَوْنَا ٱلْعِظَٰمَ لَحْمًۭا ثُمَّ أَنشَأْنَٰهُ خَلْقًا ءَاخَرَ ۚ فَتَبَارَكَ ٱللَّهُ أَحْسَنُ ٱلْخَٰلِقِينَ",
+  "en": "Then We made the sperm-drop into a clinging clot, and We made the clot into a lump [of flesh], and We made [from] the lump, bones, and We covered the bones with flesh; then We developed him into another creation. So blessed is Allah, the best of creators."
+ },
+ "22:5": {
+  "ar": "يَٰٓأَيُّهَا ٱلنَّاسُ إِن كُنتُمْ فِى رَيْبٍۢ مِّنَ ٱلْبَعْثِ فَإِنَّا خَلَقْنَٰكُم مِّن تُرَابٍۢ ثُمَّ مِن نُّطْفَةٍۢ ثُمَّ مِنْ عَلَقَةٍۢ ثُمَّ مِن مُّضْغَةٍۢ مُّخَلَّقَةٍۢ وَغَيْرِ مُخَلَّقَةٍۢ لِّنُبَيِّنَ لَكُمْ ۚ وَنُقِرُّ فِى ٱلْأَرْحَامِ مَا نَشَآءُ إِلَىٰٓ أَجَلٍۢ مُّسَمًّۭى ثُمَّ نُخْرِجُكُمْ طِفْلًۭا ثُمَّ لِتَبْلُغُوٓا۟ أَشُدَّكُمْ ۖ وَمِنكُم مَّن يُتَوَفَّىٰ وَمِنكُم مَّن يُرَدُّ إِلَىٰٓ أَرْذَلِ ٱلْعُمُرِ لِكَيْلَا يَعْلَمَ مِنۢ بَعْدِ عِلْمٍۢ شَيْـًۭٔا ۚ وَتَرَى ٱلْأَرْضَ هَامِدَةًۭ فَإِذَآ أَنزَلْنَا عَلَيْهَا ٱلْمَآءَ ٱهْتَزَّتْ وَرَبَتْ وَأَنۢبَتَتْ مِن كُلِّ زَوْجٍۭ بَهِيجٍۢ",
+  "en": "O People, if you should be in doubt about the Resurrection, then [consider that] indeed, We created you from dust, then from a sperm-drop, then from a clinging clot, and then from a lump of flesh, formed and unformed - that We may show you. And We settle in the wombs whom We will for a specified term, then We bring you out as a child, and then [We develop you] that you may reach your [time of] maturity. And among you is he who is taken in [early] death, and among you is he who is returned to the most decrepit [old] age so that he knows, after [once having] knowledge, nothing. And you see the earth barren, but when We send down upon it rain, it quivers and swells and grows [something] of every beautiful kind."
+ },
+ "76:2": {
+  "ar": "إِنَّا خَلَقْنَا ٱلْإِنسَٰنَ مِن نُّطْفَةٍ أَمْشَاجٍۢ نَّبْتَلِيهِ فَجَعَلْنَٰهُ سَمِيعًۢا بَصِيرًا",
+  "en": "Indeed, We created man from a sperm-drop mixture that We may try him; and We made him hearing and seeing."
+ },
+ "96:2": {
+  "ar": "خَلَقَ ٱلْإِنسَٰنَ مِنْ عَلَقٍ",
+  "en": "Created man from a clinging substance."
+ },
+ "75:37": {
+  "ar": "أَلَمْ يَكُ نُطْفَةًۭ مِّن مَّنِىٍّۢ يُمْنَىٰ",
+  "en": "Had he not been a sperm from semen emitted?"
+ },
+ "75:38": {
+  "ar": "ثُمَّ كَانَ عَلَقَةًۭ فَخَلَقَ فَسَوَّىٰ",
+  "en": "Then he was a clinging clot, and [Allah] created [his form] and proportioned [him]"
+ },
+ "75:39": {
+  "ar": "فَجَعَلَ مِنْهُ ٱلزَّوْجَيْنِ ٱلذَّكَرَ وَٱلْأُنثَىٰٓ",
+  "en": "And made of him two mates, the male and the female."
+ },
+ "39:6": {
+  "ar": "خَلَقَكُم مِّن نَّفْسٍۢ وَٰحِدَةٍۢ ثُمَّ جَعَلَ مِنْهَا زَوْجَهَا وَأَنزَلَ لَكُم مِّنَ ٱلْأَنْعَٰمِ ثَمَٰنِيَةَ أَزْوَٰجٍۢ ۚ يَخْلُقُكُمْ فِى بُطُونِ أُمَّهَٰتِكُمْ خَلْقًۭا مِّنۢ بَعْدِ خَلْقٍۢ فِى ظُلُمَٰتٍۢ ثَلَٰثٍۢ ۚ ذَٰلِكُمُ ٱللَّهُ رَبُّكُمْ لَهُ ٱلْمُلْكُ ۖ لَآ إِلَٰهَ إِلَّا هُوَ ۖ فَأَنَّىٰ تُصْرَفُونَ",
+  "en": "He created you from one soul. Then He made from it its mate, and He produced for you from the grazing livestock eight mates. He creates you in the wombs of your mothers, creation after creation, within three darknesses. That is Allah, your Lord; to Him belongs dominion. There is no deity except Him, so how are you averted?"
+ },
+ "32:7": {
+  "ar": "ٱلَّذِىٓ أَحْسَنَ كُلَّ شَىْءٍ خَلَقَهُۥ ۖ وَبَدَأَ خَلْقَ ٱلْإِنسَٰنِ مِن طِينٍۢ",
+  "en": "Who perfected everything which He created and began the creation of man from clay."
+ },
+ "32:8": {
+  "ar": "ثُمَّ جَعَلَ نَسْلَهُۥ مِن سُلَٰلَةٍۢ مِّن مَّآءٍۢ مَّهِينٍۢ",
+  "en": "Then He made his posterity out of the extract of a liquid disdained."
+ },
+ "32:9": {
+  "ar": "ثُمَّ سَوَّىٰهُ وَنَفَخَ فِيهِ مِن رُّوحِهِۦ ۖ وَجَعَلَ لَكُمُ ٱلسَّمْعَ وَٱلْأَبْصَٰرَ وَٱلْأَفْـِٔدَةَ ۚ قَلِيلًۭا مَّا تَشْكُرُونَ",
+  "en": "Then He proportioned him and breathed into him from His [created] soul and made for you hearing and vision and hearts; little are you grateful."
+ },
+ "16:78": {
+  "ar": "وَٱللَّهُ أَخْرَجَكُم مِّنۢ بُطُونِ أُمَّهَٰتِكُمْ لَا تَعْلَمُونَ شَيْـًۭٔا وَجَعَلَ لَكُمُ ٱلسَّمْعَ وَٱلْأَبْصَٰرَ وَٱلْأَفْـِٔدَةَ ۙ لَعَلَّكُمْ تَشْكُرُونَ",
+  "en": "And Allah has extracted you from the wombs of your mothers not knowing a thing, and He made for you hearing and vision and intellect that perhaps you would be grateful."
+ },
+ "23:78": {
+  "ar": "وَهُوَ ٱلَّذِىٓ أَنشَأَ لَكُمُ ٱلسَّمْعَ وَٱلْأَبْصَٰرَ وَٱلْأَفْـِٔدَةَ ۚ قَلِيلًۭا مَّا تَشْكُرُونَ",
+  "en": "And it is He who produced for you hearing and vision and hearts; little are you grateful."
+ },
+ "17:36": {
+  "ar": "وَلَا تَقْفُ مَا لَيْسَ لَكَ بِهِۦ عِلْمٌ ۚ إِنَّ ٱلسَّمْعَ وَٱلْبَصَرَ وَٱلْفُؤَادَ كُلُّ أُو۟لَٰٓئِكَ كَانَ عَنْهُ مَسْـُٔولًۭا",
+  "en": "And do not pursue that of which you have no knowledge. Indeed, the hearing, the sight and the heart - about all those [one] will be questioned."
+ },
+ "90:8": {
+  "ar": "أَلَمْ نَجْعَل لَّهُۥ عَيْنَيْنِ",
+  "en": "Have We not made for him two eyes?"
+ },
+ "90:9": {
+  "ar": "وَلِسَانًۭا وَشَفَتَيْنِ",
+  "en": "And a tongue and two lips?"
+ },
+ "75:3": {
+  "ar": "أَيَحْسَبُ ٱلْإِنسَٰنُ أَلَّن نَّجْمَعَ عِظَامَهُۥ",
+  "en": "Does man think that We will not assemble his bones?"
+ },
+ "75:4": {
+  "ar": "بَلَىٰ قَٰدِرِينَ عَلَىٰٓ أَن نُّسَوِّىَ بَنَانَهُۥ",
+  "en": "Yes. [We are] Able [even] to proportion his fingertips."
+ },
+ "36:78": {
+  "ar": "وَضَرَبَ لَنَا مَثَلًۭا وَنَسِىَ خَلْقَهُۥ ۖ قَالَ مَن يُحْىِ ٱلْعِظَٰمَ وَهِىَ رَمِيمٌۭ",
+  "en": "And he presents for Us an example and forgets his [own] creation. He says, \"Who will give life to bones while they are disintegrated?\""
+ },
+ "36:79": {
+  "ar": "قُلْ يُحْيِيهَا ٱلَّذِىٓ أَنشَأَهَآ أَوَّلَ مَرَّةٍۢ ۖ وَهُوَ بِكُلِّ خَلْقٍ عَلِيمٌ",
+  "en": "Say, \"He will give them life who produced them the first time; and He is, of all creation, Knowing.\""
+ },
+ "4:56": {
+  "ar": "إِنَّ ٱلَّذِينَ كَفَرُوا۟ بِـَٔايَٰتِنَا سَوْفَ نُصْلِيهِمْ نَارًۭا كُلَّمَا نَضِجَتْ جُلُودُهُم بَدَّلْنَٰهُمْ جُلُودًا غَيْرَهَا لِيَذُوقُوا۟ ٱلْعَذَابَ ۗ إِنَّ ٱللَّهَ كَانَ عَزِيزًا حَكِيمًۭا",
+  "en": "Indeed, those who disbelieve in Our verses - We will drive them into a Fire. Every time their skins are roasted through We will replace them with other skins so they may taste the punishment. Indeed, Allah is ever Exalted in Might and Wise."
+ },
+ "95:4": {
+  "ar": "لَقَدْ خَلَقْنَا ٱلْإِنسَٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍۢ",
+  "en": "We have certainly created man in the best of stature;"
+ },
+ "82:7": {
+  "ar": "ٱلَّذِى خَلَقَكَ فَسَوَّىٰكَ فَعَدَلَكَ",
+  "en": "Who created you, proportioned you, and balanced you?"
+ },
+ "82:8": {
+  "ar": "فِىٓ أَىِّ صُورَةٍۢ مَّا شَآءَ رَكَّبَكَ",
+  "en": "In whatever form He willed has He assembled you."
+ },
+ "71:14": {
+  "ar": "وَقَدْ خَلَقَكُمْ أَطْوَارًا",
+  "en": "While He has created you in stages?"
+ },
+ "40:67": {
+  "ar": "هُوَ ٱلَّذِى خَلَقَكُم مِّن تُرَابٍۢ ثُمَّ مِن نُّطْفَةٍۢ ثُمَّ مِنْ عَلَقَةٍۢ ثُمَّ يُخْرِجُكُمْ طِفْلًۭا ثُمَّ لِتَبْلُغُوٓا۟ أَشُدَّكُمْ ثُمَّ لِتَكُونُوا۟ شُيُوخًۭا ۚ وَمِنكُم مَّن يُتَوَفَّىٰ مِن قَبْلُ ۖ وَلِتَبْلُغُوٓا۟ أَجَلًۭا مُّسَمًّۭى وَلَعَلَّكُمْ تَعْقِلُونَ",
+  "en": "It is He who created you from dust, then from a sperm-drop, then from a clinging clot; then He brings you out as a child; then [He develops you] that you reach your [time of] maturity, then [further] that you become elders. And among you is he who is taken in death before [that], so that you reach a specified term; and perhaps you will use reason."
+ },
+ "3:6": {
+  "ar": "هُوَ ٱلَّذِى يُصَوِّرُكُمْ فِى ٱلْأَرْحَامِ كَيْفَ يَشَآءُ ۚ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ",
+  "en": "It is He who forms you in the wombs however He wills. There is no deity except Him, the Exalted in Might, the Wise."
+ },
+ "22:46": {
+  "ar": "أَفَلَمْ يَسِيرُوا۟ فِى ٱلْأَرْضِ فَتَكُونَ لَهُمْ قُلُوبٌۭ يَعْقِلُونَ بِهَآ أَوْ ءَاذَانٌۭ يَسْمَعُونَ بِهَا ۖ فَإِنَّهَا لَا تَعْمَى ٱلْأَبْصَٰرُ وَلَٰكِن تَعْمَى ٱلْقُلُوبُ ٱلَّتِى فِى ٱلصُّدُورِ",
+  "en": "So have they not traveled through the earth and have hearts by which to reason and ears by which to hear? For indeed, it is not eyes that are blinded, but blinded are the hearts which are within the breasts."
+ },
+ "30:54": {
+  "ar": "۞ ٱللَّهُ ٱلَّذِى خَلَقَكُم مِّن ضَعْفٍۢ ثُمَّ جَعَلَ مِنۢ بَعْدِ ضَعْفٍۢ قُوَّةًۭ ثُمَّ جَعَلَ مِنۢ بَعْدِ قُوَّةٍۢ ضَعْفًۭا وَشَيْبَةًۭ ۚ يَخْلُقُ مَا يَشَآءُ ۖ وَهُوَ ٱلْعَلِيمُ ٱلْقَدِيرُ",
+  "en": "Allah is the one who created you from weakness, then made after weakness strength, then made after strength weakness and white hair. He creates what He wills, and He is the Knowing, the Competent."
+ },
+ "86:6": {
+  "ar": "خُلِقَ مِن مَّآءٍۢ دَافِقٍۢ",
+  "en": "He was created from a fluid, ejected,"
+ },
+ "86:7": {
+  "ar": "يَخْرُجُ مِنۢ بَيْنِ ٱلصُّلْبِ وَٱلتَّرَآئِبِ",
+  "en": "Emerging from between the backbone and the ribs."
+ }
+};;
+
+// ---------- quote helpers ----------
+// q(ref): Quran verse block, verbatim from VERSES. src label: "Quran {ref} · Sahih International"
+function q(ref) {
+  const v = VERSES[ref];
+  if (!v) { console.warn('Missing verse', ref); return { note: 'Verse ' + ref + ' not found in the verified list.' }; }
+  return { src: 'Quran ' + ref + ' · Sahih International', ar: v.ar, en: v.en };
+}
+function note(text) { return { note: text }; }
+function generalNote(text) { return { note: '<span class="tag">GENERAL VERSE</span><br>' + text }; }
+
+function renderSections(sections) {
+  return sections.map(s => {
+    if (s.note) return '<div class="v"><div class="vnote">' + s.note + '</div></div>';
+    let html = '<div class="v"><div class="vsrc">' + s.src + '</div>';
+    if (s.ar) html += '<div class="var" dir="rtl" lang="ar">' + s.ar + '</div>';
+    html += '<div class="ven">' + s.en + '</div></div>';
+    return html;
+  }).join('');
+}
+
+// ---------- renderer / scene ----------
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x06110f);
+scene.fog = new THREE.Fog(0x06110f, 40, 120);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 500);
+
+const HOME_A = { pos: new THREE.Vector3(0, 2.6, 10.5), tg: new THREE.Vector3(0, 1.7, 0) };
+const HOME_B = { pos: new THREE.Vector3(0, 4.5, 30), tg: new THREE.Vector3(0, 1.5, -6) };
+let currentHome = HOME_A;
+camera.position.copy(HOME_A.pos);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2;
+controls.maxDistance = 120;
+controls.target.copy(HOME_A.tg);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const keyLight = new THREE.DirectionalLight(0xfff2d0, 1.4);
+keyLight.position.set(6, 10, 8);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x4fd8c0, 0.7);
+rimLight.position.set(-6, 4, -8);
+scene.add(rimLight);
+const fillLight = new THREE.PointLight(0xe6c25a, 12, 30);
+fillLight.position.set(0, 5, 6);
+scene.add(fillLight);
+
+// ---------- sound ----------
+let soundOn = false;
+const ambient = new Audio('audio/ambient.mp3');
+ambient.loop = true;
+ambient.volume = 0.45;
+function sfx(name, vol = 0.7) {
+  if (!soundOn) return;
+  const a = new Audio('audio/' + name + '.mp3');
+  a.volume = vol;
+  a.play().catch(() => {});
+}
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  soundBtn.textContent = soundOn ? '🔊 Sound' : '🔇 Sound';
+  soundBtn.classList.toggle('active', soundOn);
+  if (soundOn) ambient.play().catch(() => {});
+  else ambient.pause();
+});
+
+// ---------- procedural canvas textures ----------
+function radialGlowTexture(inner, mid, outer) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grad.addColorStop(0, inner);
+  grad.addColorStop(0.4, mid);
+  grad.addColorStop(1, outer);
+  g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+const softDotTex = radialGlowTexture('rgba(255,255,255,1)', 'rgba(255,255,255,0.4)', 'rgba(255,255,255,0)');
+const tealGlowTex = radialGlowTexture('rgba(120,240,215,0.55)', 'rgba(79,216,192,0.22)', 'rgba(79,216,192,0)');
+const goldGlowTex = radialGlowTexture('rgba(255,220,130,0.8)', 'rgba(255,170,60,0.3)', 'rgba(255,130,20,0)');
+
+// ---------- background stars (soft, sparse) ----------
+function makeStarPoints(n, rMin, rMax) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(n * 3);
+  const col = new Float32Array(n * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const r = rMin + Math.random() * (rMax - rMin);
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.acos(2 * Math.random() - 1);
+    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    pos[i * 3 + 1] = Math.abs(r * Math.cos(ph)) * 0.7 - 4;
+    pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+    const pick = Math.random();
+    if (pick < 0.7) c.setRGB(1, 1, 1);
+    else if (pick < 0.85) c.setRGB(0.7, 0.9, 1);
+    else c.setRGB(1, 0.85, 0.6);
+    const b = 0.25 + Math.random() * 0.45;
+    col[i * 3] = c.r * b; col[i * 3 + 1] = c.g * b; col[i * 3 + 2] = c.b * b;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 1.1, map: softDotTex, vertexColors: true, sizeAttenuation: true,
+    transparent: true, opacity: 0.8, depthWrite: false }));
+}
+scene.add(makeStarPoints(1400, 60, 160));
+
+// ---------- labels ----------
+const labels = [];
+function makeLabel(text, color) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+  const g = c.getContext('2d');
+  g.font = 'bold 30px Inter, -apple-system, Segoe UI, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 8;
+  g.fillStyle = color || '#fff'; g.fillText(text, 256, 34);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  sprite.scale.set(2.4, 0.3, 1);
+  return sprite;
+}
+function addLabel(parent, text, pos, scale, color) {
+  const l = makeLabel(text, color);
+  l.position.copy(pos);
+  if (scale) l.scale.set(scale, scale / 8, 1);
+  parent.add(l);
+  labels.push(l);
+  return l;
+}
+
+// ---------- clickables registry ----------
+const clickables = [];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function registerClickable(mesh, card, dist) {
+  mesh.userData.card = card;
+  mesh.userData.size = 1;
+  mesh.userData.anchor = mesh;
+  mesh.userData.dist = dist || 5;
+  clickables.push(mesh);
+  return mesh;
+}
+function hitProxy(parent, pos, radius, card, name, dist) {
+  const proxy = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 12, 12),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  proxy.position.copy(pos);
+  proxy.name = name;
+  proxy.userData.card = card;
+  proxy.userData.size = radius;
+  proxy.userData.anchor = proxy;
+  proxy.userData.dist = dist || radius * 2.2 + 6;
+  parent.add(proxy);
+  clickables.push(proxy);
+  return proxy;
+}
+
+// ---------- materials ----------
+function organMat(color, emissive, emissiveIntensity) {
+  return new THREE.MeshStandardMaterial({
+    color, emissive: emissive || color, emissiveIntensity: emissiveIntensity || 0.55,
+    roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.96 });
+}
+const shellMat = new THREE.MeshStandardMaterial({
+  color: 0x7fd8c8, roughness: 0.15, metalness: 0.1,
+  transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+const boneMat = new THREE.MeshStandardMaterial({ color: 0xf5f0e6, roughness: 0.55, metalness: 0.05 });
+const fleshMat = new THREE.MeshStandardMaterial({
+  color: 0xe8b48a, roughness: 0.5, metalness: 0,
+  transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+
+// bone helper: cylinder between two points
+function bone(parent, x1, y1, z1, x2, y2, z2, r) {
+  const a = new THREE.Vector3(x1, y1, z1);
+  const b = new THREE.Vector3(x2, y2, z2);
+  const len = a.distanceTo(b);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), boneMat);
+  mesh.position.copy(a).lerp(b, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  parent.add(mesh);
+  return mesh;
+}
+
+// ============================================================
+// VIEW A — THE BODY (stylized, modest mannequin figure)
+// ============================================================
+const bodyGroup = new THREE.Group();
+scene.add(bodyGroup);
+const figure = new THREE.Group();
+bodyGroup.add(figure);
+
+// ground platform
+const platform = new THREE.Mesh(
+  new THREE.CircleGeometry(2.4, 64),
+  new THREE.MeshStandardMaterial({ color: 0x0d2a24, roughness: 0.9, metalness: 0.1 })
+);
+platform.rotation.x = -Math.PI / 2;
+platform.position.y = 0;
+bodyGroup.add(platform);
+const platformRing = new THREE.Mesh(
+  new THREE.TorusGeometry(2.4, 0.035, 12, 90),
+  new THREE.MeshBasicMaterial({ color: 0xe6c25a })
+);
+platformRing.rotation.x = Math.PI / 2;
+platformRing.position.y = 0.02;
+bodyGroup.add(platformRing);
+const platformGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: tealGlowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.6 }));
+platformGlow.scale.set(7, 7, 1);
+platformGlow.position.y = 0.1;
+bodyGroup.add(platformGlow);
+
+// ---------- translucent body shell (modest mannequin) ----------
+const shellGroup = new THREE.Group();
+figure.add(shellGroup);
+function shellMesh(geo, x, y, z, rx, ry, rz, sx, sy, sz) {
+  const m = new THREE.Mesh(geo, shellMat);
+  m.position.set(x, y, z);
+  if (rx) m.rotation.x = rx;
+  if (ry) m.rotation.y = ry;
+  if (rz) m.rotation.z = rz;
+  if (sx || sy || sz) m.scale.set(sx || 1, sy || 1, sz || 1);
+  shellGroup.add(m);
+  return m;
+}
+shellMesh(new THREE.SphereGeometry(0.34, 32, 32), 0, 3.05, 0);                       // head
+shellMesh(new THREE.CylinderGeometry(0.13, 0.15, 0.28, 20), 0, 2.72, 0);             // neck
+shellMesh(new THREE.CapsuleGeometry(0.42, 0.75, 8, 24), 0, 2.15, 0);                 // torso
+shellMesh(new THREE.SphereGeometry(0.42, 24, 24), 0, 1.55, 0, 0, 0, 0, 1, 0.78, 0.72); // pelvis
+shellMesh(new THREE.CapsuleGeometry(0.11, 0.45, 6, 16), -0.56, 2.35, 0, 0, 0, 0.14); // upper arm L
+shellMesh(new THREE.CapsuleGeometry(0.11, 0.45, 6, 16), 0.56, 2.35, 0, 0, 0, -0.14); // upper arm R
+shellMesh(new THREE.CapsuleGeometry(0.10, 0.40, 6, 16), -0.64, 1.85, 0, 0, 0, 0.06); // forearm L
+shellMesh(new THREE.CapsuleGeometry(0.10, 0.40, 6, 16), 0.64, 1.85, 0, 0, 0, -0.06); // forearm R
+shellMesh(new THREE.SphereGeometry(0.11, 16, 16), -0.66, 1.55, 0);                   // hand L
+shellMesh(new THREE.SphereGeometry(0.11, 16, 16), 0.66, 1.55, 0);                    // hand R
+shellMesh(new THREE.CapsuleGeometry(0.15, 0.55, 6, 16), -0.22, 1.10, 0);             // thigh L
+shellMesh(new THREE.CapsuleGeometry(0.15, 0.55, 6, 16), 0.22, 1.10, 0);              // thigh R
+shellMesh(new THREE.CapsuleGeometry(0.12, 0.55, 6, 16), -0.22, 0.45, 0);             // shin L
+shellMesh(new THREE.CapsuleGeometry(0.12, 0.55, 6, 16), 0.22, 0.45, 0);              // shin R
+shellMesh(new THREE.SphereGeometry(0.13, 16, 16), -0.22, 0.08, 0.06, 0, 0, 0, 1, 0.6, 1.6); // foot L
+shellMesh(new THREE.SphereGeometry(0.13, 16, 16), 0.22, 0.08, 0.06, 0, 0, 0, 1, 0.6, 1.6);  // foot R
+
+// ---------- organs (glowing, inside the shell) ----------
+const organGroup = new THREE.Group();
+figure.add(organGroup);
+function organ(geo, mat, x, y, z, rx, ry, rz, sx, sy, sz) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  if (rx) m.rotation.x = rx;
+  if (ry) m.rotation.y = ry;
+  if (rz) m.rotation.z = rz;
+  if (sx || sy || sz) m.scale.set(sx || 1, sy || 1, sz || 1);
+  organGroup.add(m);
+  return m;
+}
+
+// --- BRAIN ---
+const brain = new THREE.Group();
+brain.position.set(0, 3.08, 0);
+const brainL = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 24), organMat(0xff7fa8, 0xff5c8a, 0.6));
+brainL.position.x = -0.09; brainL.scale.set(1, 0.9, 1.05);
+const brainR = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 24), organMat(0xff7fa8, 0xff5c8a, 0.6));
+brainR.position.x = 0.09; brainR.scale.set(1, 0.9, 1.05);
+brain.add(brainL); brain.add(brainR);
+organGroup.add(brain);
+registerClickable(brainL, {
+  title: 'The Brain — The Seat of Thought',
+  sub: 'Around 86 billion nerve cells, working every second of your life.',
+  sections: [q('17:36'), q('16:78'),
+    note('The Quran names <b>hearing, sight and the heart</b> (fu’ad — also rendered "intellect") together as gifts we will be questioned about. Modern science places thought, memory and decision-making in the brain; the Quran speaks of the heart as the seat of understanding — scholars have long discussed how the two relate.')]
+}, 5);
+registerClickable(brainR, {
+  title: 'The Brain — The Seat of Thought',
+  sub: 'Around 86 billion nerve cells, working every second of your life.',
+  sections: [q('17:36'), q('16:78'),
+    note('The Quran names <b>hearing, sight and the heart</b> (fu’ad — also rendered "intellect") together as gifts we will be questioned about. Modern science places thought, memory and decision-making in the brain; the Quran speaks of the heart as the seat of understanding — scholars have long discussed how the two relate.')]
+}, 5);
+
+// --- EYES ---
+const eyeMat = organMat(0xffffff, 0xdfe8ff, 0.5);
+const pupilMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+const eyeL = organ(new THREE.SphereGeometry(0.055, 16, 16), eyeMat, -0.13, 3.08, 0.30);
+const eyeR = organ(new THREE.SphereGeometry(0.055, 16, 16), eyeMat, 0.13, 3.08, 0.30);
+const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), pupilMat);
+pupilL.position.set(-0.13, 3.08, 0.345); organGroup.add(pupilL);
+const pupilR = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 12), pupilMat);
+pupilR.position.set(0.13, 3.08, 0.345); organGroup.add(pupilR);
+const eyesCard = {
+  title: 'The Eyes — Two Windows',
+  sub: 'Have We not made for him two eyes?',
+  sections: [q('90:8'), q('17:36'),
+    note('Your eyes can tell apart <b>millions of different colours</b>, and adjust from bright sunlight to near-darkness in seconds — yet the Quran reminds us that sight itself is a trust we will be asked about.')]
+};
+registerClickable(eyeL, eyesCard, 5);
+registerClickable(eyeR, eyesCard, 5);
+
+// --- EARS ---
+const earMat = organMat(0xe8b48a, 0xc98a5a, 0.45);
+const earL = organ(new THREE.SphereGeometry(0.09, 16, 16), earMat, -0.35, 3.05, 0, 0, 0, 0, 0.4, 1, 0.7);
+const earR = organ(new THREE.SphereGeometry(0.09, 16, 16), earMat, 0.35, 3.05, 0, 0, 0, 0, 0.4, 1, 0.7);
+const earsCard = {
+  title: 'The Ears — Hearing',
+  sub: 'He made for you hearing, and vision, and hearts.',
+  sections: [q('16:78'), q('23:78'),
+    note('Human hearing spans roughly <b>20 to 20,000 vibrations per second</b>. The tiny bones of the ear are the smallest bones in your whole body — and hearing is named first, before sight, in both verses.')]
+};
+registerClickable(earL, earsCard, 5);
+registerClickable(earR, earsCard, 5);
+
+// --- HEART ---
+const heartGroup = new THREE.Group();
+heartGroup.position.set(0, 2.38, 0.14);
+const heartMain = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 24), organMat(0xe63946, 0xc1121f, 0.7));
+heartMain.scale.set(0.9, 1.15, 0.7);
+heartGroup.add(heartMain);
+const heartTop = new THREE.Mesh(new THREE.SphereGeometry(0.10, 16, 16), organMat(0xe63946, 0xc1121f, 0.7));
+heartTop.position.set(0.05, 0.16, 0); heartTop.scale.set(1, 0.8, 0.8);
+heartGroup.add(heartTop);
+const aorta = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.22, 12), organMat(0xff6b6b, 0xd90429, 0.6));
+aorta.position.set(0, 0.26, 0); aorta.rotation.z = 0.35;
+heartGroup.add(aorta);
+organGroup.add(heartGroup);
+registerClickable(heartMain, {
+  title: 'The Heart — More Than a Pump',
+  sub: 'The Quran speaks of hearts that reason — the seat of understanding.',
+  sections: [q('22:46'), q('23:78'),
+    note('Your heart beats about <b>100,000 times every day</b>, pushing blood to every corner of your body. The Quran calls it the place of reason and understanding: "it is not eyes that are blinded, but blinded are the hearts which are within the breasts."')]
+}, 5.5);
+registerClickable(heartTop, {
+  title: 'The Heart — More Than a Pump',
+  sub: 'The Quran speaks of hearts that reason — the seat of understanding.',
+  sections: [q('22:46'), q('23:78'),
+    note('Your heart beats about <b>100,000 times every day</b>, pushing blood to every corner of your body. The Quran calls it the place of reason and understanding: "it is not eyes that are blinded, but blinded are the hearts which are within the breasts."')]
+}, 5.5);
+
+// --- TONGUE & LIPS ---
+const tongue = organ(new THREE.CapsuleGeometry(0.05, 0.12, 6, 12), organMat(0xff8fa3, 0xe85d75, 0.5), 0, 2.98, 0.26, Math.PI / 2.4, 0, 0);
+const lipMat = organMat(0xd96a7a, 0xb04a5e, 0.45);
+const lipU = organ(new THREE.TorusGeometry(0.09, 0.022, 8, 20, Math.PI), lipMat, 0, 3.0, 0.30, 0, 0, Math.PI);
+const lipL = organ(new THREE.TorusGeometry(0.09, 0.022, 8, 20, Math.PI), lipMat, 0, 2.96, 0.30, 0, 0, 0);
+const tongueCard = {
+  title: 'The Tongue & the Lips',
+  sub: 'And a tongue and two lips?',
+  sections: [q('90:9'), q('90:8'),
+    note('The tongue carries thousands of taste buds and shapes every word you speak. The Quran pairs it with the lips as two of the gifts that call for gratitude — speech itself is counted among the signs.')]
+};
+registerClickable(tongue, tongueCard, 5);
+registerClickable(lipU, tongueCard, 5);
+registerClickable(lipL, tongueCard, 5);
+
+// --- LUNGS ---
+const lungMat = organMat(0xff9db1, 0xff6b8a, 0.55);
+const lungL = organ(new THREE.SphereGeometry(0.22, 24, 24), lungMat, -0.22, 2.32, 0.05, 0, 0, 0, 0.62, 1.25, 0.55);
+const lungR = organ(new THREE.SphereGeometry(0.22, 24, 24), lungMat, 0.22, 2.32, 0.05, 0, 0, 0, 0.62, 1.25, 0.55);
+organ(new THREE.CylinderGeometry(0.045, 0.05, 0.5, 12), organMat(0xf2c9c9, 0xd98a8a, 0.4), 0, 2.62, 0.05); // trachea
+const lungsCard = {
+  title: 'The Lungs — The Breath of Life',
+  sub: 'Then He proportioned him and breathed into him from His spirit.',
+  sections: [q('32:9'),
+    note('This verse is about the <b>breath of life</b> given to man — the soul breathed into him — not a description of the lungs themselves. It is shown here because breath is the lungs’ work: your lungs hold <b>hundreds of millions of tiny air sacs</b>, where oxygen passes into your blood with every breath.')]
+};
+registerClickable(lungL, lungsCard, 5.5);
+registerClickable(lungR, lungsCard, 5.5);
+
+// --- LIVER ---
+const liver = organ(new THREE.SphereGeometry(0.2, 24, 24), organMat(0x8a4b2d, 0x6b3419, 0.5), 0.18, 1.95, 0.12, 0, 0, 0, 1.25, 0.45, 0.85);
+registerClickable(liver, {
+  title: 'The Liver',
+  sub: 'The largest internal organ — a silent worker.',
+  sections: [generalNote('The Quran does not name the liver. This verse is about the body as a whole — man made "in the best of stature" — and is shown here as a general verse, not a liver-specific one.'),
+    q('95:4'),
+    note('Science: the liver is the <b>largest internal organ</b> and carries out hundreds of vital jobs — cleaning the blood, storing energy, and helping digest food.')]
+}, 5);
+
+// --- STOMACH ---
+const stomach = organ(new THREE.SphereGeometry(0.14, 20, 20), organMat(0xe8b48a, 0xc98a5a, 0.5), -0.13, 1.95, 0.12, 0, 0, 0.5, 0.85, 1.25, 0.6);
+registerClickable(stomach, {
+  title: 'The Stomach',
+  sub: 'Where food is broken down, so the body can use it.',
+  sections: [generalNote('The Quran does not name the stomach. This verse is about the body as a whole — man made "in the best of stature" — and is shown here as a general verse, not a stomach-specific one.'),
+    q('95:4'),
+    note('Science: your stomach churns food with acid and enzymes, breaking it down into a form the body can absorb — a process the Quran elsewhere describes as provision made easy for you.')]
+}, 5);
+
+// --- KIDNEYS ---
+const kidneyMat = organMat(0xa03d5a, 0x7a2440, 0.55);
+const kidneyL = organ(new THREE.SphereGeometry(0.10, 16, 16), kidneyMat, -0.2, 1.70, -0.12, 0, 0, 0, 0.7, 1.3, 0.6);
+const kidneyR = organ(new THREE.SphereGeometry(0.10, 16, 16), kidneyMat, 0.2, 1.70, -0.12, 0, 0, 0, 0.7, 1.3, 0.6);
+const kidneysCard = {
+  title: 'The Kidneys — The Body’s Filters',
+  sub: 'Two small filters, cleaning your blood day and night.',
+  sections: [generalNote('The Quran does not name the kidneys. This verse is about the body as a whole — man made "in the best of stature" — and is shown here as a general verse, not a kidney-specific one.'),
+    q('95:4'),
+    note('Science: your two kidneys filter around <b>180 litres of fluid every day</b>, cleaning your blood and keeping water and salts in balance — all without you ever noticing.')]
+};
+registerClickable(kidneyL, kidneysCard, 5);
+registerClickable(kidneyR, kidneysCard, 5);
+
+// --- HANDS / FINGERTIPS ---
+const handL = organ(new THREE.SphereGeometry(0.11, 16, 16), organMat(0xe8b48a, 0xc98a5a, 0.45), -0.66, 1.55, 0);
+const handR = organ(new THREE.SphereGeometry(0.11, 16, 16), organMat(0xe8b48a, 0xc98a5a, 0.45), 0.66, 1.55, 0);
+const handsCard = {
+  title: 'The Hands — Even the Fingertips',
+  sub: 'Yes. We are able even to proportion his fingertips.',
+  sections: [q('75:4'), q('75:3'),
+    note('Your fingertips carry fingerprints — <b>no two people have the same pattern</b>. They begin to form around week 17 in the womb. The Quran singles them out as proof that even the smallest detail will be put back together.')]
+};
+registerClickable(handL, handsCard, 5);
+registerClickable(handR, handsCard, 5);
+
+// ---------- SKELETON (toggle) ----------
+const skeletonGroup = new THREE.Group();
+figure.add(skeletonGroup);
+skeletonGroup.visible = false;
+{
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.29, 24, 24), boneMat);
+  skull.position.set(0, 3.05, 0); skeletonGroup.add(skull);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.26), boneMat);
+  jaw.position.set(0, 2.82, 0.06); skeletonGroup.add(jaw);
+  bone(skeletonGroup, 0, 2.85, 0, 0, 1.45, 0, 0.06); // spine
+  // ribs: four full rings around the chest
+  [2.52, 2.37, 2.22, 2.07].forEach((y, i) => {
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(0.36 - i * 0.015, 0.032, 8, 28), boneMat);
+    rib.rotation.x = Math.PI / 2; rib.position.y = y; skeletonGroup.add(rib);
+  });
+  const pelvis = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 10, 28), boneMat);
+  pelvis.rotation.x = Math.PI / 2; pelvis.position.y = 1.5; pelvis.scale.set(1, 1, 0.75);
+  skeletonGroup.add(pelvis);
+  // arms
+  bone(skeletonGroup, -0.5, 2.55, 0, -0.58, 2.05, 0, 0.045);
+  bone(skeletonGroup, 0.5, 2.55, 0, 0.58, 2.05, 0, 0.045);
+  bone(skeletonGroup, -0.58, 2.05, 0, -0.65, 1.6, 0, 0.04);
+  bone(skeletonGroup, 0.58, 2.05, 0, 0.65, 1.6, 0, 0.04);
+  // legs
+  bone(skeletonGroup, -0.22, 1.45, 0, -0.22, 0.8, 0, 0.055);
+  bone(skeletonGroup, 0.22, 1.45, 0, 0.22, 0.8, 0, 0.055);
+  bone(skeletonGroup, -0.22, 0.8, 0, -0.22, 0.12, 0.02, 0.05);
+  bone(skeletonGroup, 0.22, 0.8, 0, 0.22, 0.12, 0.02, 0.05);
+}
+const bonesCard = {
+  title: 'The Bones — The Frame of the Body',
+  sub: 'Does man think that We will not assemble his bones?',
+  sections: [q('23:14'), q('75:3'), q('75:4'), q('36:78'), q('36:79'),
+    note('An adult has <b>206 bones</b> — a baby is born with around 300, and some of them fuse together as it grows. The Quran returns to bones again and again: made, clothed with flesh, and — on the Day of Resurrection — put back together, down to the fingertips.')]
+};
+// skeleton meshes are clickable ONLY while the skeleton is shown (managed by setSkeleton)
+const skeletonMeshes = [];
+skeletonGroup.traverse(o => {
+  if (o.isMesh) {
+    o.userData.card = bonesCard;
+    o.userData.size = 1;
+    o.userData.anchor = o;
+    o.userData.dist = 6;
+    skeletonMeshes.push(o);
+  }
+});
+
+// ---------- SKIN (toggle target = the shell) ----------
+// Small proxy on the upper arm shell — away from every organ, so it never
+// intercepts clicks meant for the heart or lungs.
+const skinProxy = hitProxy(figure, V(-0.62, 2.42, 0.18), 0.3, {
+  title: 'The Skin — The Seat of Feeling',
+  sub: 'Every time their skins are roasted through We will replace them with other skins.',
+  sections: [q('4:56'),
+    note('This verse is about the <b>Hereafter</b> — skins replaced so that punishment is felt again. It is shown here because it is the Quran’s clearest mention of skin, and it shows the skin is the seat of feeling. Your skin is your <b>largest organ, about 2 square metres</b>, packed with sensors for touch, heat and pain.')]
+}, 'Skin', 6);
+
+// ---------- organ labels ----------
+addLabel(figure, 'Brain', V(0.75, 3.35, 0), 2.0, '#ff9db8');
+addLabel(figure, 'Eyes', V(0.75, 3.05, 0.1), 1.8, '#dfe8ff');
+addLabel(figure, 'Ears', V(-0.85, 3.05, 0), 1.8, '#e8b48a');
+addLabel(figure, 'Heart', V(-0.75, 2.45, 0.15), 2.0, '#ff6b6b');
+addLabel(figure, 'Lungs', V(0.85, 2.35, 0.1), 1.8, '#ff9db1');
+addLabel(figure, 'Liver', V(0.85, 1.95, 0.15), 1.8, '#c98a5a');
+addLabel(figure, 'Stomach', V(-0.85, 1.95, 0.15), 1.8, '#e8b48a');
+addLabel(figure, 'Kidneys', V(-0.85, 1.7, -0.1), 1.8, '#d98aab');
+addLabel(figure, 'Hands', V(1.15, 1.55, 0), 1.8, '#e8b48a');
+const skinLabel = addLabel(figure, 'Skin', V(-1.05, 2.42, 0.1), 1.8, '#9be8d8');
+const bonesLabel = addLabel(figure, 'Bones', V(0.95, 2.9, 0), 1.8, '#f5f0e6');
+bonesLabel.userData.bonesOnly = true; // only shown while the skeleton is visible
+bonesLabel.visible = false;
+
+// ============================================================
+// VIEW B — EMBRYOLOGY JOURNEY (abstract, stylized stages)
+// ============================================================
+const embryoGroup = new THREE.Group();
+embryoGroup.visible = false;
+scene.add(embryoGroup);
+
+const STAGE_X = [-30, -18, -6, 6, 18, 30];
+const STAGE_Z = -6;
+const stageForms = []; // groups that gently bob
+
+function stagePlatform(x) {
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(3.2, 48),
+    new THREE.MeshStandardMaterial({ color: 0x0d2a24, roughness: 0.9, metalness: 0.1 })
+  );
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.set(x, 0, STAGE_Z);
+  embryoGroup.add(disc);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(3.2, 0.04, 10, 64),
+    new THREE.MeshBasicMaterial({ color: 0x4fd8c0 })
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.set(x, 0.02, STAGE_Z);
+  embryoGroup.add(ring);
+  const num = makeLabel('', '#e6c25a');
+  return { disc, ring };
+}
+
+// bump a sphere geometry for a soft "chewed lump" look (deterministic)
+function bumpySphere(r, detail) {
+  const geo = new THREE.IcosahedronGeometry(r, detail);
+  const p = geo.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const n = 1 + 0.12 * Math.sin(v.x * 12.3) * Math.cos(v.y * 9.1) + 0.08 * Math.sin(v.z * 15.7);
+    v.multiplyScalar(n);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// ---------- stage cards ----------
+const STAGES = [
+  {
+    name: '1 · The Drop',
+    title: 'Stage 1 — The Drop (Nutfah)',
+    sub: 'Life begins as a single drop — a sperm-drop in a firm lodging.',
+    sections: [q('23:12'), q('23:13'), q('32:7'), q('32:8'), q('76:2'), q('75:37'), q('86:6'), q('86:7'),
+      note('Science: life begins as <b>a single cell</b> — the fertilised egg, smaller than a grain of sand. The Quran calls it a "sperm-drop" (nutfah) placed in a "firm lodging" — the womb.')]
+  },
+  {
+    name: '2 · The Clinging Clot',
+    title: 'Stage 2 — The Clinging Clot (Alaqah)',
+    sub: 'Then We made the sperm-drop into a clinging clot.',
+    sections: [q('23:14'), q('96:2'), q('75:38'),
+      note('Science: around <b>day 6–7</b>, the tiny embryo <b>attaches itself to the wall of the womb</b> — it literally clings, and draws its nourishment from the mother. The Arabic word ‘alaqah also means something that clings, and a leech-like form.')]
+  },
+  {
+    name: '3 · The Lump',
+    title: 'Stage 3 — The Lump (Mudghah)',
+    sub: 'And We made the clot into a lump of flesh, formed and unformed.',
+    sections: [q('23:14'), q('22:5'),
+      note('Science: by <b>week 4–5</b>, the embryo is only a few millimetres long, and small <b>limb buds</b> begin to appear — the first outline of arms and legs. The Quran adds "formed and unformed", and 22:5 says this is shown to us "that We may show you".')]
+  },
+  {
+    name: '4 · The Bones',
+    title: 'Stage 4 — The Bones (Idham)',
+    sub: 'And We made from the lump, bones.',
+    sections: [q('23:14'), q('75:3'), q('36:78'), q('36:79'),
+      note('Science: the bones begin to harden — <b>ossify — from around week 8</b>, starting with the jaw, the collarbone and the long bones of the limbs. The Quran asks: who will give life to bones once they have crumbled? "He will give them life who produced them the first time."')]
+  },
+  {
+    name: '5 · Bones Clothed with Flesh',
+    title: 'Stage 5 — Bones Clothed with Flesh',
+    sub: 'And We covered the bones with flesh.',
+    sections: [q('23:14'), q('22:5'),
+      note('Science: muscles form around the bones, and by <b>around week 12</b> the fetus can already move its limbs — stretching, turning, and responding to touch. The order the Quran gives — bones first, then flesh over them — is the order development follows.')]
+  },
+  {
+    name: '6 · Another Creation',
+    title: 'Stage 6 — Another Creation',
+    sub: 'Then We developed him into another creation. So blessed is Allah, the best of creators.',
+    sections: [q('23:14'), q('32:9'), q('3:6'), q('75:39'),
+      note('Science: the <b>heart has been beating since around week 3–4</b>, and <b>fingerprints begin to form around week 17</b>. By birth, the child can hear, see, and feel — the very gifts the Quran names: "He made for you hearing and vision and hearts".')]
+  }
+];
+
+// ---------- stage forms ----------
+function buildStageForms() {
+  // Stage 1 — glowing drop
+  {
+    const g = new THREE.Group();
+    g.position.set(STAGE_X[0], 1.4, STAGE_Z);
+    const drop = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), organMat(0xffd98a, 0xffb340, 0.8));
+    drop.scale.set(1, 1.35, 1);
+    g.add(drop);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.5, 16), organMat(0xffd98a, 0xffb340, 0.8));
+    tip.position.y = 0.9; g.add(tip);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: goldGlowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    glow.scale.set(4, 4, 1); g.add(glow);
+    embryoGroup.add(g); stageForms.push(g);
+    stagePlatform(STAGE_X[0]);
+    addLabel(embryoGroup, 'Nutfah — The Drop', V(STAGE_X[0], 3.4, STAGE_Z), 2.6, '#ffd98a');
+  }
+  // Stage 2 — clinging clot on a womb wall
+  {
+    const g = new THREE.Group();
+    g.position.set(STAGE_X[1], 1.3, STAGE_Z);
+    const wall = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.6, 1.6, 2.6, 24, 1, true, -Math.PI / 2.6, Math.PI / 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x8a4a5a, roughness: 0.7, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+    );
+    wall.position.set(0, 0.2, -0.9); wall.rotation.y = Math.PI / 2;
+    g.add(wall);
+    const clot = new THREE.Mesh(new THREE.SphereGeometry(0.75, 24, 24), organMat(0x8a2a3a, 0x6b1a2a, 0.6));
+    clot.scale.set(1, 0.7, 0.8); clot.position.set(0, 0, 0.35);
+    g.add(clot);
+    embryoGroup.add(g); stageForms.push(g);
+    stagePlatform(STAGE_X[1]);
+    addLabel(embryoGroup, 'Alaqah — Clinging Clot', V(STAGE_X[1], 3.4, STAGE_Z), 2.6, '#ff8fa3');
+  }
+  // Stage 3 — bumpy lump
+  {
+    const g = new THREE.Group();
+    g.position.set(STAGE_X[2], 1.4, STAGE_Z);
+    const lump = new THREE.Mesh(bumpySphere(0.95, 2), organMat(0xe8a0a0, 0xc96a6a, 0.5));
+    lump.scale.set(1, 0.85, 0.9);
+    g.add(lump);
+    embryoGroup.add(g); stageForms.push(g);
+    stagePlatform(STAGE_X[2]);
+    addLabel(embryoGroup, 'Mudghah — The Lump', V(STAGE_X[2], 3.4, STAGE_Z), 2.6, '#e8a0a0');
+  }
+  // Stage 4 — tiny skeleton
+  {
+    const g = new THREE.Group();
+    g.position.set(STAGE_X[3], 1.5, STAGE_Z);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), boneMat);
+    skull.position.y = 0.9; g.add(skull);
+    bone(g, 0, 0.75, 0, 0, -0.75, 0, 0.09);
+    bone(g, -0.15, 0.55, 0, -0.75, 0.15, 0, 0.06);
+    bone(g, 0.15, 0.55, 0, 0.75, 0.15, 0, 0.06);
+    bone(g, -0.12, -0.75, 0, -0.18, -1.15, 0, 0.07);
+    bone(g, 0.12, -0.75, 0, 0.18, -1.15, 0, 0.07);
+    [0.5, 0.3, 0.1].forEach(y => {
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.045, 8, 24), boneMat);
+      rib.rotation.x = Math.PI / 2; rib.position.y = y; g.add(rib);
+    });
+    embryoGroup.add(g); stageForms.push(g);
+    stagePlatform(STAGE_X[3]);
+    addLabel(embryoGroup, 'Idham — The Bones', V(STAGE_X[3], 3.4, STAGE_Z), 2.6, '#f5f0e6');
+  }
+  // Stage 5 — skeleton clothed with flesh (translucent shell)
+  {
+    const g = new THREE.Group();
+    g.position.set(STAGE_X[4], 1.5, STAGE_Z);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 20), boneMat);
+    skull.position.y = 0.9; g.add(skull);
+    bone(g, 0, 0.75, 0, 0, -0.75, 0, 0.09);
+    bone(g, -0.15, 0.55, 0, -0.75, 0.15, 0, 0.06);
+    bone(g, 0.15, 0.55, 0, 0.75, 0.15, 0, 0.06);
+    bone(g, -0.12, -0.75, 0, -0.18, -1.15, 0, 0.07);
+    bone(g, 0.12, -0.75, 0, 0.18, -1.15, 0, 0.07);
+    const flesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.62, 1.1, 8, 20), fleshMat);
+    flesh.position.y = 0.1; g.add(flesh);
+    const fleshHead = new THREE.Mesh(new THREE.SphereGeometry(0.48, 20, 20), fleshMat);
+    fleshHead.position.y = 0.9; g.add(fleshHead);
+    embryoGroup.add(g); stageForms.push(g);
+    stagePlatform(STAGE_X[4]);
+    addLabel(embryoGroup, 'Flesh over Bones', V(STAGE_X[4], 3.4, STAGE_Z), 2.6, '#e8b48a');
+  }
+  // Stage 6 — another creation: small curled figure with a soft glow
+  {
+    const g = new THREE.Group();
+    g.position.set(STAGE_X[5], 1.4, STAGE_Z);
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.55, 0.9, 8, 20), fleshMat);
+    body.rotation.z = 0.5; body.position.set(0.1, -0.2, 0);
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 24), fleshMat);
+    head.position.set(-0.55, 0.75, 0);
+    g.add(head);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: goldGlowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.7 }));
+    glow.scale.set(5, 5, 1); g.add(glow);
+    embryoGroup.add(g); stageForms.push(g);
+    stagePlatform(STAGE_X[5]);
+    addLabel(embryoGroup, 'Another Creation', V(STAGE_X[5], 3.4, STAGE_Z), 2.6, '#ffd98a');
+  }
+  // click proxies for each stage
+  STAGES.forEach((s, i) => {
+    const proxy = hitProxy(embryoGroup, V(STAGE_X[i], 1.4, STAGE_Z), 1.6,
+      { title: s.title, sub: s.sub, sections: s.sections }, s.name, 8);
+    proxy.userData.stageIndex = i;
+  });
+}
+buildStageForms();
+
+// ---------- three darknesses: three nested translucent domes over the middle ----------
+const darknessGroup = new THREE.Group();
+darknessGroup.position.set(STAGE_X[2], 1.4, STAGE_Z);
+[7.5, 5.5, 3.8].forEach((r, i) => {
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(r, 32, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshBasicMaterial({
+      color: 0x5a2a7a, transparent: true, opacity: 0.07 + i * 0.03,
+      side: THREE.DoubleSide, depthWrite: false })
+  );
+  darknessGroup.add(dome);
+});
+embryoGroup.add(darknessGroup);
+addLabel(embryoGroup, 'Three Darknesses', V(STAGE_X[2], 9.2, STAGE_Z), 2.4, '#cdb4ff');
+
+const THREE_DARKNESSES_CARD = {
+  title: 'The Three Darknesses',
+  sub: 'He creates you in the wombs of your mothers, creation after creation, within three darknesses.',
+  sections: [q('39:6'),
+    note('Scholars have understood the <b>"three darknesses"</b> as the darkness of the belly, the womb, and the membranes around the child — three layers, one inside the other. That reading is interpretation; the verse itself simply says "three darknesses".')]
+};
+const STAGES_OF_LIFE_CARD = {
+  title: 'The Stages of Life',
+  sub: 'From dust to drop to child — to strength, to old age.',
+  sections: [q('40:67'), q('30:54'), q('71:14'), q('82:7'), q('82:8'), q('95:4'), q('3:6'),
+    note('From dust to drop to child to strength to old age — the Quran describes a whole lifetime in one line: "He creates you in stages."')]
+};
+
+// ---------- camera fly-to + follow + tour ----------
+let fly = null;          // {t, dur, fromPos, toPos, fromTg, toTg, getTo, getTg, onDone}
+let followObj = null;
+function flyTo(getTo, getTg, dur = 2.2, onDone = null) {
+  fly = { t: 0, dur, fromPos: camera.position.clone(), fromTg: controls.target.clone(),
+          getTo, getTg, onDone };
+  controls.enabled = false;
+  sfx('whoosh', 0.5);
+}
+function stopFly() { fly = null; controls.enabled = true; }
+function flyToAnchor(obj) {
+  followObj = obj;
+  const anchor = obj.userData.anchor || obj;
+  const dist = obj.userData.dist || 6;
+  const off = V(0.55, 0.35, 1).normalize().multiplyScalar(dist);
+  flyTo(
+    () => anchor.getWorldPosition(new THREE.Vector3()).add(off),
+    () => anchor.getWorldPosition(new THREE.Vector3()),
+    2.2
+  );
+}
+function resetView() {
+  // Deterministic reset (lesson from the deep-space page): snap the camera AND
+  // the OrbitControls target to the exact home framing. First drain the
+  // residual damping state (disable damping + one update()), otherwise the
+  // leftover spin from the last drag keeps rotating the camera away from home.
+  followObj = null;
+  stopTour();
+  stopFly();
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+  camera.position.copy(currentHome.pos);
+  controls.target.copy(currentHome.tg);
+  controls.update();
+  hideInfo();
+}
+const smooth = t => t * t * (3 - 2 * t);
+
+// ---------- view switching ----------
+let view = 'body';
+const bodyViewBtn = document.getElementById('bodyViewBtn');
+const embryoViewBtn = document.getElementById('embryoViewBtn');
+const skeletonBtn = document.getElementById('skeletonBtn');
+const skinBtn = document.getElementById('skinBtn');
+const darkBtn = document.createElement('button');
+darkBtn.className = 'btn'; darkBtn.textContent = '🌑 Three Darknesses';
+darkBtn.style.display = 'none';
+darkBtn.addEventListener('click', () => showCard(THREE_DARKNESSES_CARD));
+const lifeBtn = document.createElement('button');
+lifeBtn.className = 'btn'; lifeBtn.textContent = '📈 Stages of Life';
+lifeBtn.style.display = 'none';
+lifeBtn.addEventListener('click', () => showCard(STAGES_OF_LIFE_CARD));
+document.getElementById('extraBtns').appendChild(darkBtn);
+document.getElementById('extraBtns').appendChild(lifeBtn);
+
+function setView(v) {
+  if (v === view) return;
+  view = v;
+  stopTour();
+  hideInfo();
+  bodyGroup.visible = (v === 'body');
+  embryoGroup.visible = (v === 'embryo');
+  bodyViewBtn.classList.toggle('active', v === 'body');
+  embryoViewBtn.classList.toggle('active', v === 'embryo');
+  skeletonBtn.style.display = v === 'body' ? '' : 'none';
+  skinBtn.style.display = v === 'body' ? '' : 'none';
+  darkBtn.style.display = v === 'embryo' ? '' : 'none';
+  lifeBtn.style.display = v === 'embryo' ? '' : 'none';
+  document.getElementById('stageBar').classList.toggle('show', v === 'embryo');
+  document.getElementById('hint').textContent = v === 'body'
+    ? 'Stylized organs, bones & skin · Quran on every part · Tap to explore'
+    : 'Six stages, from a drop to another creation · Use the slider or Tour';
+  currentHome = v === 'body' ? HOME_A : HOME_B;
+  resetView();
+  if (v === 'embryo') goStage(0, false);
+}
+bodyViewBtn.addEventListener('click', () => setView('body'));
+embryoViewBtn.addEventListener('click', () => setView('embryo'));
+
+// ---------- skeleton / skin toggles ----------
+let skeletonOn = false;
+let skinOn = true;
+function setSkeleton(on) {
+  skeletonOn = on;
+  skeletonGroup.visible = on;
+  skeletonBtn.classList.toggle('active', on);
+  skeletonMeshes.forEach(m => {
+    const i = clickables.indexOf(m);
+    if (on && i === -1) clickables.push(m);
+    if (!on && i !== -1) clickables.splice(i, 1);
+  });
+  shellMat.opacity = on ? 0.12 : 0.28;
+  if (bonesLabel) bonesLabel.visible = on && labelsOn;
+}
+function setSkin(on) {
+  skinOn = on;
+  shellGroup.visible = on;
+  skinBtn.classList.toggle('active', on);
+  const i = clickables.indexOf(skinProxy);
+  if (on && i === -1) clickables.push(skinProxy);
+  if (!on && i !== -1) clickables.splice(i, 1);
+  if (typeof skinLabel !== 'undefined' && skinLabel) skinLabel.visible = on && labelsOn;
+}
+skeletonBtn.addEventListener('click', () => setSkeleton(!skeletonOn));
+skinBtn.addEventListener('click', () => setSkin(!skinOn));
+
+// ---------- embryo stage navigation ----------
+let currentStage = 0;
+function goStage(i, show = true) {
+  if (tour) stopTour();
+  currentStage = Math.max(0, Math.min(STAGES.length - 1, i));
+  document.getElementById('stageSlider').value = currentStage;
+  document.getElementById('stageName').textContent = STAGES[currentStage].name;
+  const pos = V(STAGE_X[currentStage], 1.4, STAGE_Z);
+  const off = V(0.3, 0.35, 1).normalize().multiplyScalar(8);
+  followObj = null;
+  flyTo(() => pos.clone().add(off), () => pos.clone(), 2.0);
+  if (show) {
+    const s = STAGES[currentStage];
+    showCard({ title: s.title, sub: s.sub, sections: s.sections });
+  }
+}
+document.getElementById('prevStageBtn').addEventListener('click', () => goStage(currentStage - 1));
+document.getElementById('nextStageBtn').addEventListener('click', () => goStage(currentStage + 1));
+document.getElementById('stageSlider').addEventListener('input', e => goStage(parseInt(e.target.value, 10)));
+
+// ---------- tours ----------
+const TOUR_A = [
+  { obj: brainL, card: brainL.userData.card },
+  { obj: eyeL, card: eyesCard },
+  { obj: heartMain, card: heartMain.userData.card },
+  { obj: lungL, card: lungsCard },
+  { obj: skeletonMeshes[0], card: bonesCard, onArrive: () => setSkeleton(true) },
+  { obj: handL, card: handsCard }
+];
+let tour = null; // {kind: 'body'|'embryo', i, phase, timer}
+let skeletonBeforeTour = false;
+const tourBtn = document.getElementById('tourBtn');
+function startTour() {
+  if (view === 'body') skeletonBeforeTour = skeletonOn;
+  tour = { kind: view, i: 0, phase: 'fly', timer: 0 };
+  tourBtn.textContent = '⏹ Stop tour';
+  tourBtn.classList.add('active');
+  goTourStop(0);
+}
+function stopTour() {
+  if (!tour) return;
+  if (tour.kind === 'body') setSkeleton(skeletonBeforeTour);
+  tour = null;
+  stopFly();
+  tourBtn.textContent = '🚀 Tour';
+  tourBtn.classList.remove('active');
+}
+function goTourStop(i) {
+  tour.phase = 'fly';
+  if (tour.kind === 'body') {
+    const stop = TOUR_A[i];
+    const anchor = stop.obj.userData.anchor || stop.obj;
+    const dist = stop.obj.userData.dist || 6;
+    const off = V(0.55, 0.35, 1).normalize().multiplyScalar(dist);
+    followObj = stop.obj;
+    flyTo(
+      () => anchor.getWorldPosition(new THREE.Vector3()).add(off),
+      () => anchor.getWorldPosition(new THREE.Vector3()),
+      2.4,
+      () => { if (tour) { tour.phase = 'show'; tour.timer = 0; if (stop.onArrive) stop.onArrive(); showCard(stop.card); } }
+    );
+  } else {
+    const s = STAGES[i];
+    const pos = V(STAGE_X[i], 1.4, STAGE_Z);
+    const off = V(0.3, 0.35, 1).normalize().multiplyScalar(8);
+    followObj = null;
+    currentStage = i;
+    document.getElementById('stageSlider').value = i;
+    document.getElementById('stageName').textContent = s.name;
+    flyTo(
+      () => pos.clone().add(off),
+      () => pos.clone(),
+      2.4,
+      () => { if (tour) { tour.phase = 'show'; tour.timer = 0; showCard({ title: s.title, sub: s.sub, sections: s.sections }); } }
+    );
+  }
+}
+tourBtn.addEventListener('click', () => { tour ? stopTour() : startTour(); });
+document.getElementById('resetBtn').addEventListener('click', resetView);
+
+// ---------- interaction: tap an object ----------
+const infoBox = document.getElementById('info');
+function showCard(card) {
+  document.getElementById('infoName').textContent = card.title;
+  document.getElementById('infoSub').textContent = card.sub || '';
+  document.getElementById('infoBody').innerHTML = renderSections(card.sections || []);
+  infoBox.classList.add('show');
+}
+function hideInfo() { infoBox.classList.remove('show'); }
+document.getElementById('infoClose').addEventListener('click', hideInfo);
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downPos = null;
+renderer.domElement.addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointercancel', () => { downPos = null; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downPos) return;
+  const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]);
+  downPos = null;
+  if (moved > 6) return;
+  // A scripted camera flight is running (controls disabled): never let a tap
+  // hijack it and fly the camera back to an object mid-flight.
+  if (!controls.enabled) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  // Only accept hits belonging to the current view: invisible-group objects
+  // are still raycast by three.js, so filter by ancestor group.
+  function inCurrentView(obj) {
+    let o = obj;
+    while (o) {
+      if (o === bodyGroup) return view === 'body';
+      if (o === embryoGroup) return view === 'embryo';
+      o = o.parent;
+    }
+    return true;
+  }
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(clickables, false).filter(h => inCurrentView(h.object))[0];
+  if (!hit) return;
+  const obj = hit.object;
+  if (tour) stopTour();
+  sfx('chime', 0.8);
+  showCard(obj.userData.card);
+  if (obj.userData.stageIndex !== undefined) {
+    currentStage = obj.userData.stageIndex;
+    document.getElementById('stageSlider').value = currentStage;
+    document.getElementById('stageName').textContent = STAGES[currentStage].name;
+  }
+  flyToAnchor(obj);
+});
+
+// ---------- UI buttons ----------
+let paused = false;
+let labelsOn = true;
+let speed = 1;
+const pauseBtn = document.getElementById('pauseBtn');
+pauseBtn.addEventListener('click', () => {
+  paused = !paused;
+  pauseBtn.textContent = paused ? '▶ Resume' : '⏸ Pause';
+});
+document.getElementById('labelBtn').addEventListener('click', () => {
+  labelsOn = !labelsOn;
+  labels.forEach(l => {
+    if (l.userData.bonesOnly) l.visible = labelsOn && skeletonOn;
+    else l.visible = labelsOn;
+  });
+});
+document.getElementById('fsBtn').addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen();
+});
+document.getElementById('aboutBtn').addEventListener('click', () => {
+  document.getElementById('about').classList.add('show');
+});
+document.getElementById('aboutClose').addEventListener('click', () => {
+  document.getElementById('about').classList.remove('show');
+});
+const speedInput = document.getElementById('speed');
+speedInput.addEventListener('input', () => {
+  speed = parseFloat(speedInput.value);
+  document.getElementById('speedVal').textContent = speed.toFixed(2).replace(/\.?0+$/, '') + '×';
+});
+
+// ---------- resize + animate ----------
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+const clock = new THREE.Clock();
+let elapsed = 0;
+let firstFrame = true;
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (!paused) {
+    elapsed += dt * speed;
+    figure.rotation.y += 0.12 * speed * dt;
+    // heartbeat pulse
+    const beat = 1 + 0.08 * Math.max(0, Math.sin(elapsed * 4.5));
+    heartGroup.scale.set(beat, beat, beat);
+    // breathing
+    const breath = 1 + 0.04 * Math.sin(elapsed * 1.4);
+    lungL.scale.set(0.62 * breath, 1.25 * breath, 0.55);
+    lungR.scale.set(0.62 * breath, 1.25 * breath, 0.55);
+    // embryo forms gently bob
+    stageForms.forEach((g, i) => {
+      if (g.userData.baseY === undefined) g.userData.baseY = g.position.y;
+      g.position.y = g.userData.baseY + 0.08 * Math.sin(elapsed * 1.2 + i * 0.9);
+    });
+    darknessGroup.rotation.y += 0.05 * speed * dt;
+  }
+  // camera flight
+  if (fly) {
+    fly.t += dt;
+    const k = smooth(Math.min(fly.t / fly.dur, 1));
+    const toPos = fly.getTo();
+    const toTg = fly.getTg();
+    camera.position.lerpVectors(fly.fromPos, toPos, k);
+    controls.target.lerpVectors(fly.fromTg, toTg, k);
+    if (fly.t >= fly.dur) {
+      const cb = fly.onDone;
+      fly = null;
+      controls.enabled = true;
+      if (cb) cb();
+    }
+  } else if (followObj) {
+    const anchor = followObj.userData.anchor || followObj;
+    const wp = anchor.getWorldPosition(new THREE.Vector3());
+    const delta = wp.clone().sub(controls.target);
+    camera.position.add(delta);
+    controls.target.copy(wp);
+  }
+  // tour timing
+  if (tour && tour.phase === 'show') {
+    tour.timer += dt;
+    if (tour.timer > 5) {
+      tour.i++;
+      const stops = tour.kind === 'body' ? TOUR_A : STAGES;
+      if (tour.i >= stops.length) { stopTour(); hideInfo(); resetView(); }
+      else goTourStop(tour.i);
+    }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  if (firstFrame) {
+    firstFrame = false;
+    document.getElementById('loading').classList.add('done');
+  }
+}
+animate();
+</script>
+</body>
+</html>
